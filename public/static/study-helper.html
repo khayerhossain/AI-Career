@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Helper - AI Career Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="/dashboard" class="flex items-center">
+                        <i class="fas fa-graduation-cap text-3xl text-blue-600 mr-2"></i>
+                        <h1 class="text-2xl font-bold text-gray-900">AI Career Assistant</h1>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard" class="text-gray-600 hover:text-gray-900">Dashboard</a>
+                    <a href="/my-files" class="text-gray-600 hover:text-gray-900">My Files</a>
+                    <button onclick="logout()" class="text-red-600 hover:text-red-700">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">AI Study Helper</h2>
+            <p class="text-gray-600">Create personalized study plans with AI assistance</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Form Section -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-xl font-bold mb-6">Study Plan Details</h3>
+                
+                <form id="studyForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Plan Title</label>
+                        <input type="text" id="title" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                            placeholder="e.g., Web Development Bootcamp">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Subjects/Topics</label>
+                        <textarea id="subjects" rows="3" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                            placeholder="HTML, CSS, JavaScript, React"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Learning Goals</label>
+                        <textarea id="goals" rows="3"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                            placeholder="What do you want to achieve?"></textarea>
+                    </div>
+
+                    <div class="flex space-x-3">
+                        <button type="button" onclick="generateSchedule()" 
+                            class="flex-1 bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700">
+                            <i class="fas fa-magic mr-2"></i> Generate Schedule
+                        </button>
+                        <button type="submit"
+                            class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700">
+                            <i class="fas fa-save mr-2"></i> Save Plan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Schedule Preview -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-xl font-bold mb-6">Weekly Schedule</h3>
+                <div id="schedulePreview" class="space-y-4">
+                    <div class="text-center text-gray-400 py-20">
+                        <i class="fas fa-calendar-alt text-6xl mb-4"></i>
+                        <p>Generate your study schedule</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Tracker -->
+        <div class="mt-8 bg-white rounded-lg shadow p-6">
+            <h3 class="text-xl font-bold mb-6">Task Tracker</h3>
+            <div id="taskList" class="space-y-3">
+                <p class="text-gray-500">No tasks yet. Create a study plan to get started!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        let currentSchedule = null;
+        let currentTasks = [];
+
+        // Generate AI schedule
+        async function generateSchedule() {
+            const title = document.getElementById('title').value;
+            const subjects = document.getElementById('subjects').value;
+            const goals = document.getElementById('goals').value;
+
+            if (!title || !subjects) {
+                alert('Please fill in title and subjects');
+                return;
+            }
+
+            try {
+                const response = await axios.post('/api/study-plans', {
+                    title,
+                    subjects,
+                    goals
+                });
+
+                currentSchedule = response.data.schedule;
+                currentTasks = response.data.tasks;
+
+                displaySchedule();
+                displayTasks();
+                alert('Study schedule generated successfully!');
+            } catch (error) {
+                alert('Failed to generate schedule');
+            }
+        }
+
+        // Display schedule
+        function displaySchedule() {
+            const preview = document.getElementById('schedulePreview');
+            let html = '';
+
+            for (const [day, activities] of Object.entries(currentSchedule)) {
+                html += `
+                    <div class="border-l-4 border-green-500 pl-4 py-2">
+                        <h4 class="font-bold text-gray-900">${day}</h4>
+                        <ul class="mt-2 space-y-1">
+                            ${activities.map(activity => `
+                                <li class="text-gray-700">• ${activity}</li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            preview.innerHTML = html;
+        }
+
+        // Display tasks
+        function displayTasks() {
+            const taskList = document.getElementById('taskList');
+            let html = '';
+
+            currentTasks.forEach((task, index) => {
+                html += `
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div class="flex items-center">
+                            <input type="checkbox" ${task.completed ? 'checked' : ''}
+                                onchange="toggleTask(${index})"
+                                class="w-5 h-5 text-green-600 rounded">
+                            <span class="ml-3 ${task.completed ? 'line-through text-gray-500' : 'text-gray-900'}">
+                                ${task.task}
+                            </span>
+                        </div>
+                        <span class="text-sm text-gray-500">
+                            ${task.completed ? 'Completed' : 'Pending'}
+                        </span>
+                    </div>
+                `;
+            });
+
+            taskList.innerHTML = html;
+        }
+
+        // Toggle task completion
+        function toggleTask(index) {
+            currentTasks[index].completed = !currentTasks[index].completed;
+            displayTasks();
+        }
+
+        // Save study plan
+        document.getElementById('studyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const subjects = document.getElementById('subjects').value;
+            const goals = document.getElementById('goals').value;
+
+            try {
+                const response = await axios.post('/api/study-plans', {
+                    title,
+                    subjects,
+                    goals
+                });
+
+                if (response.data.success) {
+                    alert('Study plan saved successfully!');
+                    window.location.href = '/my-files';
+                }
+            } catch (error) {
+                alert('Failed to save study plan');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder - AI Career Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <a href="/dashboard" class="flex items-center">
+                        <i class="fas fa-graduation-cap text-3xl text-blue-600 mr-2"></i>
+                        <h1 class="text-2xl font-bold text-gray-900">AI Career Assistant</h1>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard" class="text-gray-600 hover:text-gray-900">Dashboard</a>
+                    <a href="/my-files" class="text-gray-600 hover:text-gray-900">My Files</a>
+                    <button onclick="logout()" class="text-red-600 hover:text-red-700">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">AI Resume Builder</h2>
+            <p class="text-gray-600">Create your professional resume with AI assistance</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Form Section -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-xl font-bold mb-6">Resume Information</h3>
+                
+                <form id="resumeForm" class="space-y-6">
+                    <!-- Resume Title -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Resume Title</label>
+                        <input type="text" id="title" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g., Software Engineer Resume">
+                    </div>
+
+                    <!-- Personal Information -->
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-3">Personal Information</h4>
+                        <div class="space-y-3">
+                            <input type="text" id="fullName" placeholder="Full Name"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <input type="email" id="email" placeholder="Email"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <input type="tel" id="phone" placeholder="Phone"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <input type="text" id="location" placeholder="Location"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Education -->
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-3">Education</h4>
+                        <textarea id="education" rows="3" placeholder="Degree, School, Year"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <!-- Experience -->
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-3">Work Experience</h4>
+                        <textarea id="experience" rows="4" placeholder="Job Title, Company, Duration, Description"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <!-- Skills -->
+                    <div>
+                        <h4 class="font-semibold text-gray-900 mb-3">Skills</h4>
+                        <input type="text" id="skills" placeholder="JavaScript, Python, React (comma-separated)"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-3">
+                        <button type="button" onclick="generateAI()" 
+                            class="flex-1 bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700">
+                            <i class="fas fa-magic mr-2"></i> Generate with AI
+                        </button>
+                        <button type="submit"
+                            class="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-save mr-2"></i> Save Resume
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Preview</h3>
+                    <button onclick="downloadPDF()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                        <i class="fas fa-download mr-2"></i> Download PDF
+                    </button>
+                </div>
+
+                <div id="resumePreview" class="border border-gray-300 rounded-lg p-8 bg-white min-h-[600px]">
+                    <div class="text-center text-gray-400 py-20">
+                        <i class="fas fa-file-alt text-6xl mb-4"></i>
+                        <p>Fill in your information to see preview</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        let currentResumeId = null;
+
+        // Generate AI content
+        async function generateAI() {
+            const personal_info = JSON.stringify({
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value
+            });
+            const education = document.getElementById('education').value;
+            const experience = document.getElementById('experience').value;
+            const skills = JSON.stringify(document.getElementById('skills').value.split(',').map(s => s.trim()));
+
+            try {
+                const response = await axios.post('/api/resumes/generate', {
+                    personal_info,
+                    education,
+                    experience,
+                    skills
+                });
+
+                alert('AI Content Generated!\\n\\n' + response.data.aiContent);
+                updatePreview();
+            } catch (error) {
+                alert('Failed to generate AI content');
+            }
+        }
+
+        // Update preview
+        function updatePreview() {
+            const preview = document.getElementById('resumePreview');
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const location = document.getElementById('location').value;
+            const education = document.getElementById('education').value;
+            const experience = document.getElementById('experience').value;
+            const skills = document.getElementById('skills').value;
+
+            preview.innerHTML = `
+                <div class="space-y-6">
+                    <div class="text-center border-b pb-4">
+                        <h1 class="text-3xl font-bold text-gray-900">${name || 'Your Name'}</h1>
+                        <div class="mt-2 text-gray-600">
+                            ${email ? `<span>${email}</span>` : ''}
+                            ${phone ? `<span class="mx-2">|</span><span>${phone}</span>` : ''}
+                            ${location ? `<span class="mx-2">|</span><span>${location}</span>` : ''}
+                        </div>
+                    </div>
+
+                    ${education ? `
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 mb-2 border-b">Education</h2>
+                        <p class="text-gray-700 whitespace-pre-line">${education}</p>
+                    </div>
+                    ` : ''}
+
+                    ${experience ? `
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 mb-2 border-b">Experience</h2>
+                        <p class="text-gray-700 whitespace-pre-line">${experience}</p>
+                    </div>
+                    ` : ''}
+
+                    ${skills ? `
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 mb-2 border-b">Skills</h2>
+                        <p class="text-gray-700">${skills}</p>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Save resume
+        document.getElementById('resumeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const personal_info = JSON.stringify({
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value
+            });
+            const education = document.getElementById('education').value;
+            const experience = document.getElementById('experience').value;
+            const skills = JSON.stringify(document.getElementById('skills').value.split(',').map(s => s.trim()));
+
+            try {
+                const response = await axios.post('/api/resumes', {
+                    title,
+                    personal_info,
+                    education,
+                    experience,
+                    skills
+                });
+
+                if (response.data.success) {
+                    currentResumeId = response.data.resumeId;
+                    alert('Resume saved successfully!');
+                }
+            } catch (error) {
+                alert('Failed to save resume');
+            }
+        });
+
+        // Download PDF
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const name = document.getElementById('fullName').value || 'Your Name';
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const location = document.getElementById('location').value;
+
+            let y = 20;
+
+            // Header
+            doc.setFontSize(22);
+            doc.setFont('helvetica', 'bold');
+            doc.text(name, 105, y, { align: 'center' });
+            y += 10;
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            const contact = [email, phone, location].filter(Boolean).join(' | ');
+            doc.text(contact, 105, y, { align: 'center' });
+            y += 15;
+
+            // Education
+            const education = document.getElementById('education').value;
+            if (education) {
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Education', 20, y);
+                y += 7;
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                const eduLines = doc.splitTextToSize(education, 170);
+                doc.text(eduLines, 20, y);
+                y += (eduLines.length * 7) + 10;
+            }
+
+            // Experience
+            const experience = document.getElementById('experience').value;
+            if (experience) {
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Experience', 20, y);
+                y += 7;
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                const expLines = doc.splitTextToSize(experience, 170);
+                doc.text(expLines, 20, y);
+                y += (expLines.length * 7) + 10;
+            }
+
+            // Skills
+            const skills = document.getElementById('skills').value;
+            if (skills) {
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Skills', 20, y);
+                y += 7;
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                doc.text(skills, 20, y);
+            }
+
+            doc.save('resume.pdf');
+        }
+
+        // Live preview update
+        ['fullName', 'email', 'phone', 'location', 'education', 'experience', 'skills'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', updatePreview);
+        });
+    </script>
+</body>
+</html>
