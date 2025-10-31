@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///D:/Learn-NextJs/AI-Career/app/app/overview/page.jsx"],"sourcesContent":["\"use client\";\r\nexport default function OverviewPage() {\r\n  return (\r\n    <div className=\"text-2xl font-bold text-blue-800\">Welcome to the Overview page!</div>\r\n  );\r\n}\r\n\r\n\r\n"],"names":[],"mappings":";;;;;AAAA;;AACe,SAAS;IACtB,qBACE,6LAAC;QAAI,WAAU;kBAAmC;;;;;;AAEtD;KAJwB","debugId":null}},
+    {"offset": {"line": 31, "column": 0}, "map": {"version":3,"sources":["file:///D:/Learn-NextJs/AI-Career/app/app/page.jsx"],"sourcesContent":["\"use client\";\r\nimport OverviewPage from './overview/page';\r\nexport default function AppHome() {\r\n  return <OverviewPage />;\r\n}\r\n\r\n\r\n"],"names":[],"mappings":";;;;;AACA;AADA;;;AAEe,SAAS;IACtB,qBAAO,6LAAC,6IAAY;;;;;AACtB;KAFwB","debugId":null}}]
+}

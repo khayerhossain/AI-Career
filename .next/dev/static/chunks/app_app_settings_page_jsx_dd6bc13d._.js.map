@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///D:/Learn-NextJs/AI-Career/app/app/settings/page.jsx"],"sourcesContent":["\"use client\";\r\nexport default function SettingsPage() {\r\n  return (\r\n    <div className=\"text-2xl font-bold text-blue-800\">Settings (soon!)</div>\r\n  );\r\n}\r\n\r\n\r\n"],"names":[],"mappings":";;;;;AAAA;;AACe,SAAS;IACtB,qBACE,6LAAC;QAAI,WAAU;kBAAmC;;;;;;AAEtD;KAJwB","debugId":null}}]
+}

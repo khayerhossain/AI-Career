@@ -1,382 +1,202 @@
-'use client';
-
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  GraduationCap, 
-  FileText, 
-  Calendar, 
-  MessageCircle, 
-  Star, 
-  Users, 
-  TrendingUp, 
-  Shield,
-  CheckCircle,
-  ArrowRight,
-  Play,
-  Award,
-  Target,
-  Zap
-} from 'lucide-react';
-import AuthModal from '@/components/auth/AuthModal';
-import { useAuth } from '@/hooks/useAuth';
+import Link from 'next/link';
 
 export default function HomePage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('register');
-  const { isAuthenticated, user } = useAuth();
-
-  const features = [
-    {
-      icon: FileText,
-      title: 'AI Resume Builder',
-      description: 'Create professional resumes in minutes with AI-generated content tailored to your experience and industry.',
-      color: 'blue',
-    },
-    {
-      icon: Calendar,
-      title: 'Smart Study Planner',
-      description: 'Get personalized study schedules and task lists optimized for your learning goals and timeline.',
-      color: 'green',
-    },
-    {
-      icon: MessageCircle,
-      title: 'AI Career Chat',
-      description: 'Chat with our AI assistant for career advice, skill improvement tips, and study guidance.',
-      color: 'purple',
-    },
-  ];
-
-  const stats = [
-    { number: '10K+', label: 'Active Users', icon: Users },
-    { number: '50K+', label: 'Resumes Created', icon: FileText },
-    { number: '25K+', label: 'Study Plans', icon: Calendar },
-    { number: '98%', label: 'Success Rate', icon: TrendingUp },
-  ];
-
-  const testimonials = [
-    {
-      name: 'Sarah Johnson',
-      role: 'Software Engineer',
-      content: 'This platform helped me land my dream job! The AI resume builder created a perfect resume that got me multiple interviews.',
-      rating: 5,
-    },
-    {
-      name: 'Michael Chen',
-      role: 'Data Scientist',
-      content: 'The study planner is incredible. It helped me organize my learning and pass my certification exam on the first try.',
-      rating: 5,
-    },
-    {
-      name: 'Emily Rodriguez',
-      role: 'Marketing Manager',
-      content: 'The AI chat feature provides excellent career advice. It\'s like having a personal career coach available 24/7.',
-      rating: 5,
-    },
-  ];
-
-  const benefits = [
-    { icon: Zap, text: 'Save 10+ hours on resume creation' },
-    { icon: Target, text: 'Increase interview chances by 3x' },
-    { icon: Award, text: 'Get personalized career guidance' },
-    { icon: Shield, text: 'Secure and private data handling' },
-  ];
-
   return (
-    <div className="min-h-screen">
-      {/* Navigation */}
-      <nav className="bg-white shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <div className="flex items-center">
-              <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center mr-3">
-                <GraduationCap className="w-6 h-6 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold text-gray-900">AI Career Assistant</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              {isAuthenticated ? (
-                <div className="flex items-center space-x-4">
-                  <span className="text-gray-700">Welcome, {user?.name}</span>
-                  <a href="/dashboard" className="btn-primary">
-                    Dashboard
-                  </a>
-                </div>
-              ) : (
-                <>
-                  <button
-                    onClick={() => {
-                      setAuthMode('login');
-                      setIsAuthModalOpen(true);
-                    }}
-                    className="text-gray-600 hover:text-gray-900 px-3 py-2 font-medium"
-                  >
-                    Login
-                  </button>
-                  <button
-                    onClick={() => {
-                      setAuthMode('register');
-                      setIsAuthModalOpen(true);
-                    }}
-                    className="btn-primary"
-                  >
-                    Get Started
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </nav>
+    <main className="min-h-screen flex flex-col bg-gradient-to-br from-blue-700 to-purple-800">
+      {/* Navbar */}
+      <header className="w-full py-5 px-8 flex justify-between items-center bg-white/70 shadow-lg sticky top-0 z-50">
+        <div className="font-black text-2xl text-blue-800 tracking-tight">SaaS Career</div>
+        <nav className="hidden md:flex gap-8 text-lg font-semibold">
+          <Link href="/" className="hover:text-blue-800 transition">Home</Link>
+          <Link href="#features" className="hover:text-blue-800 transition">Features</Link>
+          <Link href="/subscriptions" className="hover:text-blue-800 transition">Pricing</Link>
+          <Link href="/admin" className="hover:text-purple-800 text-purple-800 font-bold transition">Admin</Link>
+          <Link href="#about" className="hover:text-blue-800 transition">About</Link>
+          <Link href="#faq" className="hover:text-blue-800 transition">FAQ</Link>
+          <Link href="/login" className="text-blue-800 hover:underline">Login</Link>
+          <Link href="/register" className="text-white bg-blue-700 px-5 py-2 rounded-lg ml-2 hover:bg-blue-900 transition">Register</Link>
+        </nav>
+        <Link href="/app" className="ml-8 py-2.5 px-7 bg-gradient-to-r from-purple-500 to-yellow-400 rounded-xl text-lg font-extrabold shadow text-white hover:brightness-110 transition">Launch App</Link>
+      </header>
 
-      {/* Hero Section */}
-      <section className="hero-gradient text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <h1 className="text-5xl md:text-6xl font-bold mb-6">
-                Your AI-Powered Career & Study Partner
-              </h1>
-              <p className="text-xl md:text-2xl text-blue-100 mb-8 max-w-4xl mx-auto">
-                Generate professional resumes, create personalized study plans, and get expert career guidance - all powered by artificial intelligence.
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
-                <button
-                  onClick={() => {
-                    setAuthMode('register');
-                    setIsAuthModalOpen(true);
-                  }}
-                  className="bg-white text-primary-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors flex items-center justify-center"
-                >
-                  Start Free Today
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </button>
-                <button className="bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-primary-600 transition-colors flex items-center justify-center">
-                  <Play className="w-5 h-5 mr-2" />
-                  Watch Demo
-                </button>
+      {/* Hero */}
+      <section className="flex-1 flex flex-col justify-center items-center py-28 md:py-40 text-center ">
+        <h1 className="text-5xl md:text-7xl font-black text-white drop-shadow-xl mb-6">AI Career Success Platform</h1>
+        <p className="text-lg md:text-2xl text-blue-100 max-w-3xl mx-auto mb-10">Effortlessly build resumes, plan studies, track your career, and grow fast with our modern AI-powered app. Try for free!</p>
+        <div className="flex flex-wrap justify-center gap-5 mt-8">
+          <Link href="/app" className="bg-yellow-400 hover:bg-yellow-300 rounded-lg px-8 py-4 font-bold text-xl shadow-lg transition">Start for Free</Link>
+          <Link href="/subscriptions" className="bg-white text-blue-800 rounded-lg px-8 py-4 font-bold text-xl shadow-lg transition hover:bg-blue-100">View Pricing</Link>
               </div>
-            </motion.div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="py-24 bg-white mt-[-2rem] z-10 relative shadow-inner">
+        <div className="max-w-6xl mx-auto px-4">
+          <h2 className="text-4xl font-extrabold text-center text-blue-900 mb-12">Features</h2>
+          <div className="grid md:grid-cols-3 gap-10">
+            <div className="rounded-2xl p-8 shadow bg-blue-100 text-center">
+              <div className="text-5xl mb-4">📄</div>
+              <h3 className="font-bold text-xl mb-2">Smart Resume Builder</h3>
+              <p>Edit, export, and craft standout resumes AI-assisted and template-free.</p>
+            </div>
+            <div className="rounded-2xl p-8 shadow bg-purple-100 text-center">
+              <div className="text-5xl mb-4">🧠</div>
+              <h3 className="font-bold text-xl mb-2">AI Study Planner</h3>
+              <p>Custom study plans, reminders, and learning progress tailored to you.</p>
+                </div>
+            <div className="rounded-2xl p-8 shadow bg-yellow-100 text-center">
+              <div className="text-5xl mb-4">📊</div>
+              <h3 className="font-bold text-xl mb-2">Career Dashboard</h3>
+              <p>All resumes, stats, goals, and insights in one clear, beautiful dashboard.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="bg-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <stat.icon className="w-8 h-8 text-primary-600" />
-                </div>
-                <div className="text-3xl font-bold text-gray-900 mb-2">{stat.number}</div>
-                <div className="text-gray-600">{stat.label}</div>
-              </motion.div>
-            ))}
+      {/* How It Works Section */}
+      <section className="py-24 bg-gradient-to-br from-white to-blue-50">
+        <div className="max-w-5xl mx-auto px-4 text-center">
+          <h2 className="text-4xl font-extrabold text-blue-900 mb-10">How It Works</h2>
+          <ul className="grid md:grid-cols-3 gap-8">
+            <li className="bg-white rounded-xl p-7 shadow-lg flex flex-col items-center animate-fade-up">
+              <div className="text-blue-600 text-4xl mb-4">1.</div>
+              <h3 className="font-bold text-lg mb-2">Sign Up</h3>
+              <p>Create a free account—no credit card required to get started!</p>
+            </li>
+            <li className="bg-white rounded-xl p-7 shadow-lg flex flex-col items-center animate-fade-up">
+              <div className="text-purple-600 text-4xl mb-4">2.</div>
+              <h3 className="font-bold text-lg mb-2">Build & Plan</h3>
+              <p>Use our AI-powered tools to make resumes and study plans.</p>
+            </li>
+            <li className="bg-white rounded-xl p-7 shadow-lg flex flex-col items-center animate-fade-up">
+              <div className="text-yellow-600 text-4xl mb-4">3.</div>
+              <h3 className="font-bold text-lg mb-2">Grow & Succeed</h3>
+              <p>Track your journey, get guidance, and launch your best career.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      {/* Integrations Section */}
+      <section className="py-24 bg-white border-b">
+        <div className="max-w-6xl mx-auto px-4 text-center">
+          <h2 className="text-4xl font-extrabold text-blue-900 mb-10">Integrations</h2>
+          <p className="mb-10">Connect your data with popular apps and services</p>
+          <div className="flex gap-6 justify-center flex-wrap">
+            <span className="bg-blue-100 px-6 py-3 rounded-full font-bold">LinkedIn</span>
+            <span className="bg-purple-100 px-6 py-3 rounded-full font-bold">GitHub</span>
+            <span className="bg-yellow-100 px-6 py-3 rounded-full font-bold">Google Drive</span>
+            <span className="bg-green-100 px-6 py-3 rounded-full font-bold">Notion</span>
+            <span className="bg-pink-100 px-6 py-3 rounded-full font-bold">Slack</span>
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Powerful Features</h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Everything you need to advance your career and achieve your learning goals
-            </p>
+      {/* Customers Section */}
+      <section className="py-24 bg-gradient-to-bl from-blue-50 to-purple-100">
+        <div className="max-w-6xl mx-auto px-4">
+          <h2 className="text-4xl font-extrabold text-blue-900 text-center mb-10">Our Users Get Results</h2>
+          <div className="flex flex-wrap justify-center gap-8">
+            <div className="bg-white rounded-xl shadow p-6 w-80 text-center">
+              <div className="text-4xl mb-3">👩‍💼</div>
+              <h3 className="font-semibold text-lg mb-1">Sarah (Software Dev)</h3>
+              <p className="text-gray-600">"The resume builder got me interviews I never dreamed of — and it's gorgeous!"</p>
+            </div>
+            <div className="bg-white rounded-xl shadow p-6 w-80 text-center">
+              <div className="text-4xl mb-3">🎓</div>
+              <h3 className="font-semibold text-lg mb-1">Jacob (Student)</h3>
+              <p className="text-gray-600">"The study planner keeps me focused and lets me see real progress."</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.2 }}
-                className="card hover:shadow-lg transition-shadow"
-              >
-                <div className={`w-16 h-16 bg-${feature.color}-100 rounded-full flex items-center justify-center mb-6`}>
-                  <feature.icon className={`w-8 h-8 text-${feature.color}-600`} />
+            <div className="bg-white rounded-xl shadow p-6 w-80 text-center">
+              <div className="text-4xl mb-3">🤝</div>
+              <h3 className="font-semibold text-lg mb-1">Priya (Product Mgr)</h3>
+              <p className="text-gray-600">"All my work and upskilling is in one dashboard—cleanest UX of any career app!"</p>
                 </div>
-                <h3 className="text-xl font-bold mb-4">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
-              </motion.div>
-            ))}
           </div>
         </div>
       </section>
 
       {/* Benefits Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-4xl font-bold text-gray-900 mb-6">
-                Why Choose Our Platform?
-              </h2>
-              <p className="text-xl text-gray-600 mb-8">
-                Join thousands of professionals who have transformed their careers with our AI-powered tools.
-              </p>
-              <div className="space-y-4">
-                {benefits.map((benefit, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="flex items-center"
-                  >
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-4">
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+      <section className="py-24 bg-white border-b">
+        <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-3 gap-8 text-center">
+          <div className="rounded-2xl shadow-lg p-8 bg-blue-100">
+            <div className="text-4xl mb-4">🌟</div>
+            <h3 className="font-bold text-lg mb-2">Save Time</h3>
+            <p>No more fiddling with templates: it’s all automated and AI-powered.</p>
                     </div>
-                    <span className="text-gray-700">{benefit.text}</span>
-                  </motion.div>
-                ))}
+          <div className="rounded-2xl shadow-lg p-8 bg-purple-100">
+            <div className="text-4xl mb-4">🔒</div>
+            <h3 className="font-bold text-lg mb-2">Secure & Private</h3>
+            <p>Your data is encrypted and always yours to control.</p>
               </div>
-            </div>
-            <div className="relative">
-              <div className="bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl p-8 text-white">
-                <h3 className="text-2xl font-bold mb-4">Ready to Get Started?</h3>
-                <p className="text-primary-100 mb-6">
-                  Create your free account today and start building your career with AI assistance.
-                </p>
-                <button
-                  onClick={() => {
-                    setAuthMode('register');
-                    setIsAuthModalOpen(true);
-                  }}
-                  className="bg-white text-primary-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
-                >
-                  Create Free Account
-                </button>
-              </div>
-            </div>
+          <div className="rounded-2xl shadow-lg p-8 bg-yellow-100">
+            <div className="text-4xl mb-4">🚀</div>
+            <h3 className="font-bold text-lg mb-2">Career Growth</h3>
+            <p>See your goals, plan your moves, visualize your next big step.</p>
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">What Our Users Say</h2>
-            <p className="text-xl text-gray-600">
-              Real stories from professionals who transformed their careers
-            </p>
+      {/* About Us Section */}
+      <section id="about" className="py-24 bg-gradient-to-tr from-purple-100 to-blue-50">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <h2 className="text-4xl font-bold mb-5 text-blue-900">About Us</h2>
+          <p className="text-lg text-gray-700 mb-8">We're driven to democratize career growth—AI for everyone. We craft beautiful, dead-simple tools with world-class security and accessibility, loved by students, professionals, and hiring teams.</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.2 }}
-                className="card"
-              >
-                <div className="flex mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                  ))}
-                </div>
-                <p className="text-gray-600 mb-6">"{testimonial.content}"</p>
-                <div>
-                  <div className="font-semibold text-gray-900">{testimonial.name}</div>
-                  <div className="text-gray-500">{testimonial.role}</div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section id="faq" className="py-24 bg-white border-b">
+        <div className="max-w-5xl mx-auto px-4">
+          <h2 className="text-4xl font-bold text-center mb-10 text-blue-900">FAQ</h2>
+          <ul className="space-y-6">
+            <li>
+              <h3 className="font-bold text-lg">Is it free?</h3>
+              <p>Yes, you can use all core features for free. Pro options are in the Pricing page.</p>
+            </li>
+            <li>
+              <h3 className="font-bold text-lg">Can I export my resumes?</h3>
+              <p>Yes! Download as PDF or copy your resume anytime.</p>
+            </li>
+            <li>
+              <h3 className="font-bold text-lg">Where can I access my data?</h3>
+              <p>Your dashboard consolidates all your activity and files in one place after you sign in.</p>
+            </li>
+            <li>
+              <h3 className="font-bold text-lg">How do I get support?</h3>
+              <p>Contact us via email or our support chat (coming soon!).</p>
+            </li>
+          </ul>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-primary-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-4">
-            Ready to Transform Your Career?
-          </h2>
-          <p className="text-xl text-primary-100 mb-8 max-w-3xl mx-auto">
-            Join thousands of users who have improved their careers with AI assistance. Start your journey today.
-          </p>
-          <button
-            onClick={() => {
-              setAuthMode('register');
-              setIsAuthModalOpen(true);
-            }}
-            className="bg-white text-primary-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors"
-          >
-            Create Free Account
-          </button>
+      {/* CTA Banner */}
+      <section className="py-16 px-4 text-center bg-gradient-to-r from-yellow-200 to-yellow-100 mt-12 shadow-md">
+        <h2 className="text-3xl font-bold text-blue-900 mb-4">Ready for your best job ever?</h2>
+        <Link href="/app" className="inline-block bg-blue-700 text-white font-bold rounded-full px-10 py-4 text-2xl drop-shadow-xl hover:bg-blue-900 transition">Launch the Platform</Link>
+      </section>
+
+      {/* Contact Section */}
+      <section className="py-24 bg-white border-b">
+        <div className="max-w-2xl mx-auto px-4 text-center">
+          <h2 className="text-4xl font-bold mb-5 text-blue-900">Contact Us</h2>
+          <p className="mb-4">Reach out via email at <a className="text-blue-700 underline" href="mailto:support@saascareer.com">support@saascareer.com</a> or message us on LinkedIn.</p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center mb-4">
-                <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center mr-2">
-                  <GraduationCap className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-bold">AI Career Assistant</span>
-              </div>
-              <p className="text-gray-400">
-                Your AI-powered partner for career advancement and professional development.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-4">Features</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li>AI Resume Builder</li>
-                <li>Study Planner</li>
-                <li>Career Chat</li>
-                <li>Job Search</li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-4">Support</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li>Help Center</li>
-                <li>Contact Us</li>
-                <li>Privacy Policy</li>
-                <li>Terms of Service</li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-4">Connect</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li>Twitter</li>
-                <li>LinkedIn</li>
-                <li>GitHub</li>
-                <li>Blog</li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; 2024 AI Career Assistant. All rights reserved.</p>
+      <footer className="py-10 w-full bg-blue-900 text-white mt-auto">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between px-4">
+          <div className="font-black text-xl tracking-wider mb-2 md:mb-0">SaaS Career &copy; {new Date().getFullYear()}</div>
+          <div className="flex gap-4 text-sm">
+            <a className="hover:underline" href="/subscriptions">Pricing</a>
+            <a className="hover:underline" href="#about">About</a>
+            <a className="hover:underline" href="#faq">FAQ</a>
+            <a className="hover:underline" href="/app">Launch App</a>
           </div>
         </div>
       </footer>
-
-      {/* Auth Modal */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        initialMode={authMode}
-      />
-    </div>
+    </main>
   );
 }
 

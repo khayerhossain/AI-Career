@@ -1,279 +1,150 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - AI Career Assistant</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
-</head>
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex items-center">
-                    <i class="fas fa-graduation-cap text-3xl text-blue-600 mr-2"></i>
-                    <h1 class="text-2xl font-bold text-gray-900">AI Career Assistant</h1>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span id="userName" class="text-gray-700"></span>
-                    <button onclick="logout()" class="text-red-600 hover:text-red-700">
-                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
+<script>
+    // ============================
+    // 🧩 DEVELOPMENT MODE: Fake Login
+    // ============================
+    let token = localStorage.getItem('token');
+    let user = JSON.parse(localStorage.getItem('user') || '{}');
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Welcome Section -->
-        <div class="mb-8">
-            <h2 class="text-3xl font-bold text-gray-900 mb-2">Welcome back, <span id="userNameDisplay"></span>!</h2>
-            <p class="text-gray-600">Here's your activity overview</p>
-        </div>
+    if (!token) {
+        // Create a fake user and token for development
+        token = 'dev-token';
+        user = { name: 'Developer User', email: 'dev@example.com' };
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+        console.log('🧑‍💻 Dev Mode Active: Logged in as Developer User');
+    }
 
-        <!-- Stats Cards -->
-        <div class="grid md:grid-cols-3 gap-6 mb-8">
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm">Resumes Created</p>
-                        <p id="resumeCount" class="text-3xl font-bold text-blue-600">0</p>
-                    </div>
-                    <div class="bg-blue-100 p-3 rounded-full">
-                        <i class="fas fa-file-alt text-2xl text-blue-600"></i>
-                    </div>
-                </div>
-            </div>
+    // Display user name
+    document.getElementById('userName').textContent = user.name || 'User';
+    document.getElementById('userNameDisplay').textContent = user.name || 'User';
 
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm">Study Plans</p>
-                        <p id="studyPlanCount" class="text-3xl font-bold text-green-600">0</p>
-                    </div>
-                    <div class="bg-green-100 p-3 rounded-full">
-                        <i class="fas fa-calendar-alt text-2xl text-green-600"></i>
-                    </div>
-                </div>
-            </div>
+    // Set axios default headers
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm">AI Conversations</p>
-                        <p id="chatCount" class="text-3xl font-bold text-purple-600">0</p>
-                    </div>
-                    <div class="bg-purple-100 p-3 rounded-full">
-                        <i class="fas fa-comments text-2xl text-purple-600"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
+    // ============================
+    // 🚪 Logout function
+    // ============================
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+    }
 
-        <div class="grid md:grid-cols-2 gap-8">
-            <!-- Quick Actions -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Quick Actions</h3>
-                <div class="space-y-3">
-                    <a href="/resume-builder" class="block p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
-                        <div class="flex items-center">
-                            <i class="fas fa-file-alt text-2xl text-blue-600 mr-4"></i>
+    // ============================
+    // 📊 Load Dashboard Stats
+    // ============================
+    async function loadStats() {
+        try {
+            const response = await axios.get('/api/dashboard/stats');
+            const { stats, recentActivity } = response.data;
+
+            document.getElementById('resumeCount').textContent = stats.resumes;
+            document.getElementById('studyPlanCount').textContent = stats.studyPlans;
+            document.getElementById('chatCount').textContent = stats.chatMessages;
+
+            // Render recent activity
+            const activityDiv = document.getElementById('recentActivity');
+            let activityHTML = '';
+
+            if (recentActivity.resumes.length > 0) {
+                activityHTML += '<h4 class="font-semibold mb-2">Recent Resumes</h4>';
+                recentActivity.resumes.forEach(resume => {
+                    activityHTML += `
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded mb-2">
                             <div>
-                                <h4 class="font-semibold text-gray-900">Create Resume</h4>
-                                <p class="text-sm text-gray-600">Build a professional resume with AI</p>
+                                <p class="font-medium">${resume.title}</p>
+                                <p class="text-sm text-gray-500">${new Date(resume.created_at).toLocaleDateString()}</p>
                             </div>
+                            <a href="/resume-builder?id=${resume.id}" class="text-blue-600 hover:text-blue-700">
+                                <i class="fas fa-edit"></i>
+                            </a>
                         </div>
-                    </a>
-
-                    <a href="/study-helper" class="block p-4 bg-green-50 rounded-lg hover:bg-green-100 transition">
-                        <div class="flex items-center">
-                            <i class="fas fa-calendar-alt text-2xl text-green-600 mr-4"></i>
-                            <div>
-                                <h4 class="font-semibold text-gray-900">Plan Your Studies</h4>
-                                <p class="text-sm text-gray-600">Generate personalized study schedule</p>
-                            </div>
-                        </div>
-                    </a>
-
-                    <a href="/my-files" class="block p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition">
-                        <div class="flex items-center">
-                            <i class="fas fa-folder text-2xl text-purple-600 mr-4"></i>
-                            <div>
-                                <h4 class="font-semibold text-gray-900">My Files</h4>
-                                <p class="text-sm text-gray-600">View all saved resumes and plans</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            <!-- AI Chat Interface -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">AI Career Chat</h3>
-                <div id="chatMessages" class="h-64 overflow-y-auto mb-4 space-y-3 bg-gray-50 p-4 rounded-lg">
-                    <div class="text-center text-gray-500 py-8">
-                        <i class="fas fa-comments text-4xl mb-2"></i>
-                        <p>Ask me anything about your career or studies!</p>
-                    </div>
-                </div>
-                <div class="flex space-x-2">
-                    <input type="text" id="chatInput" placeholder="Type your message..." 
-                        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    <button onclick="sendMessage()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent Activity -->
-        <div class="mt-8 bg-white rounded-lg shadow p-6">
-            <h3 class="text-xl font-bold text-gray-900 mb-4">Recent Activity</h3>
-            <div class="space-y-4">
-                <div id="recentActivity" class="text-gray-500">Loading...</div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // // Check authentication
-        // const token = localStorage.getItem('token');
-        // const user = JSON.parse(localStorage.getItem('user') || '{}');
-
-        // if (!token) {
-        //     window.location.href = '/login';
-        // }
-
-        // Display user name
-        document.getElementById('userName').textContent = user.name || 'User';
-        document.getElementById('userNameDisplay').textContent = user.name || 'User';
-
-        // Set axios default headers
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-
-        // Logout function
-        function logout() {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = '/login';
-        }
-
-        // Load dashboard stats
-        async function loadStats() {
-            try {
-                const response = await axios.get('/api/dashboard/stats');
-                const { stats, recentActivity } = response.data;
-
-                document.getElementById('resumeCount').textContent = stats.resumes;
-                document.getElementById('studyPlanCount').textContent = stats.studyPlans;
-                document.getElementById('chatCount').textContent = stats.chatMessages;
-
-                // Display recent activity
-                const activityDiv = document.getElementById('recentActivity');
-                let activityHTML = '';
-
-                if (recentActivity.resumes.length > 0) {
-                    activityHTML += '<h4 class="font-semibold mb-2">Recent Resumes</h4>';
-                    recentActivity.resumes.forEach(resume => {
-                        activityHTML += `
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded mb-2">
-                                <div>
-                                    <p class="font-medium">${resume.title}</p>
-                                    <p class="text-sm text-gray-500">${new Date(resume.created_at).toLocaleDateString()}</p>
-                                </div>
-                                <a href="/resume-builder?id=${resume.id}" class="text-blue-600 hover:text-blue-700">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                            </div>
-                        `;
-                    });
-                }
-
-                if (recentActivity.studyPlans.length > 0) {
-                    activityHTML += '<h4 class="font-semibold mb-2 mt-4">Recent Study Plans</h4>';
-                    recentActivity.studyPlans.forEach(plan => {
-                        activityHTML += `
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded mb-2">
-                                <div>
-                                    <p class="font-medium">${plan.title}</p>
-                                    <p class="text-sm text-gray-500">Progress: ${plan.progress}%</p>
-                                </div>
-                                <a href="/study-helper?id=${plan.id}" class="text-green-600 hover:text-green-700">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                            </div>
-                        `;
-                    });
-                }
-
-                if (activityHTML === '') {
-                    activityHTML = '<p class="text-gray-500">No recent activity. Start by creating a resume or study plan!</p>';
-                }
-
-                activityDiv.innerHTML = activityHTML;
-            } catch (error) {
-                console.error('Failed to load stats:', error);
+                    `;
+                });
             }
+
+            if (recentActivity.studyPlans.length > 0) {
+                activityHTML += '<h4 class="font-semibold mb-2 mt-4">Recent Study Plans</h4>';
+                recentActivity.studyPlans.forEach(plan => {
+                    activityHTML += `
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded mb-2">
+                            <div>
+                                <p class="font-medium">${plan.title}</p>
+                                <p class="text-sm text-gray-500">Progress: ${plan.progress}%</p>
+                            </div>
+                            <a href="/study-helper?id=${plan.id}" class="text-green-600 hover:text-green-700">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    `;
+                });
+            }
+
+            if (activityHTML === '') {
+                activityHTML = '<p class="text-gray-500">No recent activity. Start by creating a resume or study plan!</p>';
+            }
+
+            activityDiv.innerHTML = activityHTML;
+        } catch (error) {
+            console.error('Failed to load stats:', error);
         }
+    }
 
-        // Send chat message
-        async function sendMessage() {
-            const input = document.getElementById('chatInput');
-            const message = input.value.trim();
+    // ============================
+    // 💬 Send Chat Message
+    // ============================
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
 
-            if (!message) return;
+        if (!message) return;
 
-            const chatDiv = document.getElementById('chatMessages');
+        const chatDiv = document.getElementById('chatMessages');
 
-            // Add user message
+        // Add user message
+        chatDiv.innerHTML += `
+            <div class="flex justify-end">
+                <div class="bg-blue-600 text-white rounded-lg px-4 py-2 max-w-xs">
+                    ${message}
+                </div>
+            </div>
+        `;
+
+        input.value = '';
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+
+        try {
+            const response = await axios.post('/api/chat', { message, category: 'general' });
+
+            // Add AI response
             chatDiv.innerHTML += `
-                <div class="flex justify-end">
-                    <div class="bg-blue-600 text-white rounded-lg px-4 py-2 max-w-xs">
-                        ${message}
+                <div class="flex justify-start">
+                    <div class="bg-gray-200 text-gray-900 rounded-lg px-4 py-2 max-w-xs">
+                        ${response.data.response}
                     </div>
                 </div>
             `;
 
-            input.value = '';
             chatDiv.scrollTop = chatDiv.scrollHeight;
-
-            try {
-                const response = await axios.post('/api/chat', { message, category: 'general' });
-                
-                // Add AI response
-                chatDiv.innerHTML += `
-                    <div class="flex justify-start">
-                        <div class="bg-gray-200 text-gray-900 rounded-lg px-4 py-2 max-w-xs">
-                            ${response.data.response}
-                        </div>
+        } catch (error) {
+            console.error('Chat error:', error);
+            chatDiv.innerHTML += `
+                <div class="flex justify-start">
+                    <div class="bg-red-100 text-red-700 rounded-lg px-4 py-2 max-w-xs">
+                        Failed to get response. Please try again.
                     </div>
-                `;
-                
-                chatDiv.scrollTop = chatDiv.scrollHeight;
-            } catch (error) {
-                console.error('Chat error:', error);
-                chatDiv.innerHTML += `
-                    <div class="flex justify-start">
-                        <div class="bg-red-100 text-red-700 rounded-lg px-4 py-2 max-w-xs">
-                            Failed to get response. Please try again.
-                        </div>
-                    </div>
-                `;
-            }
+                </div>
+            `;
         }
+    }
 
-        // Allow Enter key to send message
-        document.getElementById('chatInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
-        });
+    // Allow Enter key to send message
+    document.getElementById('chatInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
 
-        // Load stats on page load
-        loadStats();
-    </script>
-</body>
-</html>
+    // Load stats on page load
+    loadStats();
+</script>
